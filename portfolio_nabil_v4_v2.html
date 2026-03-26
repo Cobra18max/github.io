@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nabil MFONDA | DFIR Analyst</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --g:#00ff9f;--b:#00d4ff;--p:#a855f7;--r:#ff003c;
+  --bg:#000;--s1:#050508;--s2:#0a0a0f;
+  --border:rgba(0,255,159,0.12);
+}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);color:var(--g);
+  font-family:"Courier New",monospace;
+  overflow-x:hidden;cursor:none;
+}
+
+/* CUSTOM CURSOR */
+#cursor{
+  position:fixed;width:10px;height:10px;
+  background:var(--g);border-radius:50%;
+  pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:transform 0.1s,background 0.2s;
+  mix-blend-mode:difference;
+}
+#cursor-ring{
+  position:fixed;width:36px;height:36px;
+  border:1px solid rgba(0,255,159,0.5);
+  border-radius:50%;pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:all 0.15s ease;
+}
+
+/* CANVAS */
+#bg-canvas{
+  position:fixed;top:0;left:0;
+  width:100%;height:100%;z-index:0;
+  opacity:0.55;
+}
+
+/* NAV */
+nav{
+  position:fixed;top:0;width:100%;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:14px 6%;
+  background:rgba(0,0,0,0.7);
+  border-bottom:1px solid var(--border);
+  z-index:500;backdrop-filter:blur(14px);
+}
+.nav-brand{font-size:0.85rem;letter-spacing:4px;color:var(--g);font-weight:900;}
+.nav-links{display:flex;gap:24px;}
+.nav-links a{color:#333;text-decoration:none;font-size:0.75rem;letter-spacing:1px;transition:color 0.2s;}
+.nav-links a:hover{color:var(--g);}
+.nav-dot{display:flex;align-items:center;gap:7px;font-size:0.7rem;color:#333;}
+.dot-pulse{width:6px;height:6px;border-radius:50%;background:var(--g);animation:pulse 1.6s infinite;}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,255,159,0.4);}50%{opacity:0.4;box-shadow:0 0 0 6px rgba(0,255,159,0);}}
+
+/* HERO */
+#hero{
+  position:relative;z-index:1;
+  min-height:100vh;display:flex;align-items:center;
+  padding:80px 6% 0;
+  overflow:hidden;
+}
+.hero-left{flex:1;max-width:680px;}
+.hero-right{flex:1;display:flex;justify-content:center;align-items:center;}
+
+/* GLITCH TITLE */
+.glitch-box{position:relative;display:inline-block;margin-bottom:0.5rem;}
+.glitch-main{
+  font-size:clamp(3rem,7vw,5.5rem);
+  font-weight:900;color:#fff;
+  line-height:1;letter-spacing:-2px;
+  display:block;
+}
+.glitch-main::before,.glitch-main::after{
+  content:attr(data-text);
+  position:absolute;left:0;top:0;
+  font-size:inherit;font-weight:inherit;
+  line-height:inherit;letter-spacing:inherit;
+}
+.glitch-main::before{
+  color:var(--r);
+  clip-path:polygon(0 15%,100% 15%,100% 35%,0 35%);
+  animation:gb 3s infinite;left:3px;
+}
+.glitch-main::after{
+  color:var(--b);
+  clip-path:polygon(0 60%,100% 60%,100% 75%,0 75%);
+  animation:ga 2s infinite;left:-3px;
+}
+@keyframes gb{0%,88%,100%{opacity:0;transform:translate(0);}90%{opacity:1;transform:translate(-4px,2px);}94%{transform:translate(4px,-2px);}96%{opacity:0;}}
+@keyframes ga{0%,80%,100%{opacity:0;transform:translate(0);}82%{opacity:1;transform:translate(3px,-1px);}86%{transform:translate(-3px,1px);}88%{opacity:0;}}
+
+.hero-name{font-size:1.1rem;color:var(--g);letter-spacing:5px;margin-bottom:0.3rem;text-transform:uppercase;}
+.hero-role{font-size:0.82rem;color:#333;letter-spacing:3px;margin-bottom:1.5rem;}
+.hero-desc{font-size:0.88rem;color:#444;line-height:1.9;max-width:520px;margin-bottom:2rem;}
+.hero-desc span{color:var(--g);}
+
+/* TYPED */
+.typed-wrap{
+  border:1px solid var(--border);padding:12px 18px;
+  font-size:0.82rem;color:var(--g);margin-bottom:2rem;
+  background:rgba(0,255,159,0.02);
+  display:inline-block;
+}
+#typed-text{color:#fff;}
+.cursor-blink{animation:cblink 0.8s infinite;}
+@keyframes cblink{0%,100%{opacity:1;}50%{opacity:0;}}
+
+/* HERO BTNS */
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;}
+.hbtn{
+  padding:11px 24px;font-family:monospace;font-size:0.82rem;
+  text-decoration:none;border-radius:2px;transition:all 0.25s;
+  position:relative;overflow:hidden;
+}
+.hbtn::before{
+  content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.05),transparent);
+  transition:left 0.4s;
+}
+.hbtn:hover::before{left:100%;}
+.hbtn-p{background:var(--g);color:#000;font-weight:900;}
+.hbtn-p:hover{box-shadow:0 0 25px var(--g),0 0 50px rgba(0,255,159,0.3);}
+.hbtn-o{background:transparent;border:1px solid var(--g);color:var(--g);}
+.hbtn-o:hover{background:rgba(0,255,159,0.08);box-shadow:0 0 15px rgba(0,255,159,0.2);}
+
+/* 3D HEXAGON (CSS) */
+.hex-container{
+  position:relative;width:280px;height:280px;
+  animation:float 4s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-15px);}
+}
+.hex-ring{
+  position:absolute;top:50%;left:50%;
+  border-radius:50%;border:1px solid;
+  transform:translate(-50%,-50%);
+  animation:rotate-ring linear infinite;
+}
+.hex-ring:nth-child(1){width:240px;height:240px;border-color:rgba(0,255,159,0.3);animation-duration:8s;}
+.hex-ring:nth-child(2){width:190px;height:190px;border-color:rgba(0,212,255,0.25);animation-duration:6s;animation-direction:reverse;}
+.hex-ring:nth-child(3){width:140px;height:140px;border-color:rgba(168,85,247,0.2);animation-duration:4s;}
+@keyframes rotate-ring{from{transform:translate(-50%,-50%) rotate(0deg);}to{transform:translate(-50%,-50%) rotate(360deg);}}
+.hex-dot{
+  position:absolute;top:50%;left:50%;
+  width:8px;height:8px;border-radius:50%;
+  transform:translate(-50%,-50%);
+}
+.hex-center{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:90px;height:90px;
+  background:rgba(0,255,159,0.05);
+  border:1px solid rgba(0,255,159,0.4);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.8rem;
+  box-shadow:0 0 30px rgba(0,255,159,0.15),inset 0 0 20px rgba(0,255,159,0.05);
+}
+
+/* SCROLL INDICATOR */
+.scroll-ind{
+  position:absolute;bottom:30px;left:50%;transform:translateX(-50%);
+  font-size:0.7rem;color:#222;letter-spacing:2px;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  animation:fade-ud 2s infinite;
+}
+@keyframes fade-ud{0%,100%{opacity:0.3;}50%{opacity:1;}}
+.scroll-arrow{width:1px;height:40px;background:linear-gradient(180deg,var(--g),transparent);}
+
+/* DIVIDER */
+.div{border:none;border-top:1px solid var(--border);margin:0;position:relative;z-index:1;}
+
+/* SECTIONS */
+section{position:relative;z-index:1;padding:90px 6%;}
+.s-label{font-size:0.68rem;letter-spacing:4px;color:#333;text-transform:uppercase;margin-bottom:6px;}
+h2{font-size:clamp(1.4rem,3vw,2rem);font-weight:900;margin-bottom:0.5rem;text-shadow:0 0 20px rgba(0,255,159,0.2);}
+.s-desc{font-size:0.82rem;color:#333;margin-bottom:2.5rem;max-width:500px;line-height:1.7;}
+
+/* ABOUT */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start;}
+.about-text p{font-size:0.85rem;color:#555;line-height:1.9;margin-bottom:1rem;}
+.about-text strong{color:#00ff9f;}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:1rem;}
+.scard{
+  border:1px solid var(--border);padding:16px;text-align:center;
+  background:rgba(0,255,159,0.02);
+  transition:border-color 0.2s,transform 0.2s;
+}
+.scard:hover{border-color:var(--g);transform:translateY(-3px);}
+.scard .n{font-size:1.8rem;font-weight:900;color:var(--g);text-shadow:0 0 12px var(--g);}
+.scard .l{font-size:0.7rem;color:#333;margin-top:4px;letter-spacing:1px;}
+
+/* SKILLS */
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+.skill-card{
+  border:1px solid var(--border);padding:18px;
+  background:rgba(0,0,0,0.4);
+  transition:all 0.3s;
+  position:relative;overflow:hidden;
+}
+.skill-card::before{
+  content:'';position:absolute;top:0;left:0;width:3px;height:0;
+  background:linear-gradient(180deg,var(--g),var(--b));
+  transition:height 0.3s;
+}
+.skill-card:hover{border-color:rgba(0,255,159,0.4);transform:translateX(6px);box-shadow:0 0 20px rgba(0,255,159,0.06);}
+.skill-card:hover::before{height:100%;}
+.sk-h{display:flex;justify-content:space-between;margin-bottom:6px;}
+.sk-n{font-size:0.88rem;font-weight:700;}
+.sk-p{font-size:0.72rem;color:var(--g);}
+.sk-d{font-size:0.76rem;color:#333;line-height:1.5;margin-bottom:10px;}
+.sk-langs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;}
+.lpill{font-size:0.65rem;border:1px solid rgba(0,255,159,0.2);padding:2px 7px;color:rgba(0,255,159,0.6);border-radius:2px;}
+.bar{background:#0a0a0a;height:2px;border-radius:2px;}
+.bar-f{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--g),var(--b));box-shadow:0 0 5px var(--g);}
+
+/* PROJECTS */
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}
+.pcard{
+  border:1px solid var(--border);padding:22px;
+  background:rgba(0,0,0,0.5);
+  cursor:pointer;position:relative;overflow:hidden;
+  transition:all 0.3s;
+}
+.pcard::after{
+  content:'';position:absolute;
+  bottom:0;left:0;width:0;height:2px;
+  background:linear-gradient(90deg,var(--g),var(--b),var(--p));
+  transition:width 0.4s;
+}
+.pcard:hover{border-color:rgba(0,255,159,0.35);box-shadow:0 10px 40px rgba(0,0,0,0.5),0 0 20px rgba(0,255,159,0.05);}
+.pcard:hover::after{width:100%;}
+.pcard.open{border-color:rgba(0,255,159,0.4);}
+.ptype{font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;color:rgba(0,255,159,0.5);margin-bottom:8px;}
+.pcard h3{font-size:0.95rem;color:#fff;margin-bottom:6px;font-weight:900;}
+.pcard>p{font-size:0.78rem;color:#444;line-height:1.6;margin-bottom:12px;}
+.tech-r{display:flex;flex-wrap:wrap;gap:5px;}
+.tpill{font-size:0.68rem;border:1px solid #111;padding:2px 8px;color:#333;background:#050505;border-radius:2px;}
+.pdetail{
+  display:none;font-size:0.78rem;color:var(--g);
+  border-top:1px solid var(--border);padding-top:12px;margin-top:12px;
+  line-height:1.8;
+}
+.pcard.open .pdetail{display:block;}
+
+/* SOC */
+.soc-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:1.5rem;}
+.soc-s{border:1px solid var(--border);padding:14px;text-align:center;background:rgba(0,0,0,0.4);}
+.soc-s.crit{border-color:rgba(255,0,60,0.3);}
+.soc-s.warn{border-color:rgba(255,204,0,0.3);}
+.soc-s.ok{border-color:rgba(0,255,159,0.2);}
+.soc-s .sn{font-size:1.6rem;font-weight:900;}
+.soc-s.ok .sn{color:var(--g);text-shadow:0 0 10px var(--g);}
+.soc-s.warn .sn{color:#ffcc00;text-shadow:0 0 10px #ffcc00;}
+.soc-s.crit .sn{color:var(--r);text-shadow:0 0 10px var(--r);animation:flash 0.9s infinite;}
+@keyframes flash{0%,100%{opacity:1;}50%{opacity:0.3;}}
+.soc-s .sl{font-size:0.68rem;color:#333;margin-top:4px;letter-spacing:1px;}
+.log-box{
+  border:1px solid var(--border);padding:14px;
+  background:rgba(0,0,0,0.6);max-height:210px;
+  overflow-y:auto;margin-bottom:14px;font-size:0.78rem;
+}
+.log-row{display:flex;gap:10px;padding:4px 0;border-bottom:1px solid #050505;}
+.lt{color:#222;min-width:72px;}
+.li{color:var(--g);}
+.lw{color:#ffcc00;}
+.la{color:var(--r);animation:flash 1s infinite;}
+.lc{color:#ff0044;font-weight:900;animation:flash 0.5s infinite;}
+.soc-btns{display:flex;gap:10px;flex-wrap:wrap;}
+
+/* KILL CHAIN */
+.kc-wrap{display:flex;flex-wrap:wrap;gap:8px;margin:1.5rem 0;align-items:center;}
+.kc-step{
+  border:1px solid #111;padding:10px 16px;font-size:0.78rem;
+  color:#222;border-radius:2px;transition:all 0.4s;
+}
+.kc-step.atk{border-color:var(--r);color:var(--r);box-shadow:0 0 14px rgba(255,0,60,0.3);}
+.kc-step.det{border-color:#ffcc00;color:#ffcc00;box-shadow:0 0 14px rgba(255,204,0,0.3);}
+.kc-step.def{border-color:var(--g);color:var(--g);box-shadow:0 0 14px rgba(0,255,159,0.2);}
+.kc-arr{color:#111;font-size:1rem;}
+#kc-info{font-size:0.8rem;color:#333;min-height:22px;margin-bottom:1rem;transition:color 0.3s;}
+.kc-leg{display:flex;gap:18px;font-size:0.72rem;}
+.kl{display:flex;align-items:center;gap:6px;color:#333;}
+.kldot{width:7px;height:7px;border-radius:50%;}
+
+/* TOOLS */
+.tools-flex{display:flex;flex-wrap:wrap;gap:8px;}
+.tchip{
+  border:1px solid var(--border);padding:6px 14px;
+  font-size:0.78rem;color:#333;
+  transition:all 0.2s;cursor:default;border-radius:2px;
+}
+.tchip:hover{border-color:var(--g);color:var(--g);box-shadow:0 0 10px rgba(0,255,159,0.15);}
+
+/* EDUCATION */
+.edu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;}
+.ecard{border:1px solid var(--border);padding:18px;background:rgba(0,0,0,0.4);}
+.ecard .ey{font-size:0.68rem;color:var(--g);letter-spacing:2px;margin-bottom:6px;text-transform:uppercase;}
+.ecard h3{font-size:0.95rem;color:#fff;font-weight:900;margin-bottom:4px;}
+.ecard .ei{font-size:0.78rem;color:#333;margin-bottom:8px;}
+.ecard p{font-size:0.75rem;color:#2a2a2a;line-height:1.6;}
+
+/* CONTACT */
+.contact-box{
+  max-width:580px;
+  border:1px solid var(--border);padding:3rem 2.5rem;
+  background:radial-gradient(ellipse at 50% 0%,rgba(0,255,159,0.03),transparent 70%);
+}
+.citem{display:flex;align-items:center;gap:14px;margin-bottom:14px;font-size:0.82rem;}
+.clab{color:#222;min-width:85px;font-size:0.72rem;letter-spacing:1px;text-transform:uppercase;}
+.citem a{color:var(--g);text-decoration:none;transition:text-shadow 0.2s;}
+.citem a:hover{text-shadow:0 0 12px var(--g);}
+.cbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:1.5rem;}
+
+/* TERMINAL */
+.term-wrap{
+  border:1px solid rgba(0,255,159,0.3);
+  background:#000;overflow:hidden;
+  box-shadow:0 0 40px rgba(0,255,159,0.06);
+}
+.term-bar{
+  background:#050505;padding:10px 14px;
+  border-bottom:1px solid #0a0a0a;
+  display:flex;align-items:center;gap:7px;
+}
+.tdot{width:10px;height:10px;border-radius:50%;}
+.ttitle{font-size:0.7rem;color:#222;margin-left:8px;letter-spacing:2px;}
+.term-body{padding:18px 20px;min-height:160px;font-size:0.82rem;line-height:1.8;}
+#t-out{white-space:pre-wrap;}
+.t-row{display:flex;align-items:center;gap:6px;margin-top:8px;}
+.tprompt{color:var(--g);white-space:nowrap;}
+#t-inp{
+  background:transparent;border:none;outline:none;
+  color:#fff;font-family:monospace;font-size:0.82rem;
+  flex:1;caret-color:var(--g);
+}
+.thint{font-size:0.68rem;color:#1a1a1a;margin-top:8px;}
+
+/* BTNS */
+.btn{
+  padding:10px 22px;font-family:monospace;font-size:0.8rem;
+  border-radius:2px;text-decoration:none;border:none;
+  cursor:pointer;transition:all 0.25s;display:inline-block;
+}
+.btn-p{background:var(--g);color:#000;font-weight:900;}
+.btn-p:hover{box-shadow:0 0 20px var(--g);}
+.btn-o{background:transparent;border:1px solid var(--g);color:var(--g);}
+.btn-o:hover{background:rgba(0,255,159,0.06);box-shadow:0 0 12px rgba(0,255,159,0.2);}
+
+/* FOOTER */
+footer{
+  border-top:1px solid var(--border);
+  padding:2rem;text-align:center;
+  font-size:0.72rem;color:#1a1a1a;
+  position:relative;z-index:1;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:#000;}
+::-webkit-scrollbar-thumb{background:rgba(0,255,159,0.2);border-radius:2px;}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .about-grid{grid-template-columns:1fr;}
+  .hero-right{display:none;}
+}
+@media(max-width:640px){
+  nav .nav-links{display:none;}
+  section{padding:60px 5%;}
+}
+
+/* REVEAL ANIM */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity 0.7s,transform 0.7s;}
+.reveal.visible{opacity:1;transform:none;}
+
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- PARTICLE CANVAS -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-brand">&gt;_ N.MFONDA</span>
+  <div class="nav-links">
+    <a href="#hero">Home</a>
+    <a href="#about">Profil</a>
+    <a href="#terminal">Terminal</a>
+    <a href="#soc">SOC</a>
+    <a href="#skills">Skills</a>
+    <a href="#projects">Projets</a>
+    <a href="#killchain">Kill Chain</a>
+    <a href="#education">Formation</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <div class="nav-dot"><div class="dot-pulse"></div>ONLINE · UQAC</div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-left">
+    <div class="glitch-box">
+      <span class="glitch-main" data-text="CYBERDEF">CYBERDEF</span>
+    </div>
+    <div class="hero-name">Nabil MFONDA</div>
+    <div class="hero-role">DFIR Analyst · SOC · Cyberdéfense — UQAC — Chicoutimi, Québec</div>
+    <p class="hero-desc">
+      Étudiant en <span>cybersécurité défensive</span> à l'UQAC.<br>
+      Spécialisé en <span>investigation numérique</span>, <span>cryptanalyse</span>
+      et <span>programmation sécurisée</span>.<br>
+      Objectif : analyste SOC/DFIR haut niveau.
+    </p>
+    <div class="typed-wrap">
+      &gt; <span id="typed-text"></span><span class="cursor-blink">█</span>
+    </div>
+    <div class="hero-btns">
+      <a href="#projects" class="hbtn hbtn-p">./projets.sh</a>
+      <a href="#terminal" class="hbtn hbtn-o">$ terminal</a>
+      <a href="#contact" class="hbtn hbtn-o">contact</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hex-container">
+      <div class="hex-ring"></div>
+      <div class="hex-ring"></div>
+      <div class="hex-ring"></div>
+      <div class="hex-center">🛡️</div>
+    </div>
+  </div>
+  <div class="scroll-ind">
+    <span>SCROLL</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<hr class="div">
+
+<!-- ABOUT -->
+<section id="about">
+  <p class="s-label">// 01 · PROFIL</p>
+  <h2 class="reveal">À propos</h2>
+  <div class="about-grid reveal">
+    <div class="about-text">
+      <p>Étudiant en <strong>3e année du baccalauréat en cybersécurité</strong> à l'UQAC
+      (Université du Québec à Chicoutimi), je me spécialise en
+      <strong>DFIR (Digital Forensics & Incident Response)</strong> et cyberdéfense.</p>
+      <p>Mon parcours combine formation académique rigoureuse, pratique intensive en
+      investigation numérique et cryptanalyse, développement sécurisé multi-langages,
+      et architecture réseau avancée.</p>
+      <p>Originaire du <strong>Cameroun 🇨🇲</strong>, étudiant à Chicoutimi —
+      motivé par l'impact réel de la cybersécurité sur la protection des organisations.</p>
+    </div>
+    <div class="stats-grid">
+      <div class="scard"><div class="n">3<sup style="font-size:0.9rem">e</sup></div><div class="l">Année UQAC</div></div>
+      
+      <div class="scard"><div class="n">8+</div><div class="l">Langages</div></div>
+      <div class="scard"><div class="n">DFIR</div><div class="l">Spécialité</div></div>
+    </div>
+  </div>
+</section>
+
+<hr class="div">
+
+<!-- TERMINAL -->
+<section id="terminal">
+  <p class="s-label">// 02 · TERMINAL</p>
+  <h2 class="reveal">&gt;_ Terminal interactif</h2>
+  <div class="term-wrap reveal">
+    <div class="term-bar">
+      <div class="tdot" style="background:#ff5f57"></div>
+      <div class="tdot" style="background:#ffbd2e"></div>
+      <div class="tdot" style="background:#28c840"></div>
+      <span class="ttitle">bash — nabil@uqac:~</span>
+    </div>
+    <div class="term-body">
+      <div id="t-out"><span style="color:#1a1a1a">Bienvenue sur le terminal de Nabil MFONDA. Tape <span style="color:#00ff9f">help</span> pour démarrer.
+
+</span></div>
+      <div class="t-row">
+        <span class="tprompt">nabil@uqac:~$</span>
+        <input id="t-inp" autofocus autocomplete="off" spellcheck="false" placeholder="help">
+      </div>
+      <div class="thint">→ help · whoami · skills · projects · tools · education · contact · clear</div>
+    </div>
+  </div>
+</section>
+
+<hr class="div">
+
+<!-- SOC -->
+<section id="soc">
+  <p class="s-label">// 03 · SOC</p>
+  <h2 class="reveal">📡 SOC Dashboard — Simulation</h2>
+  <div class="soc-stats reveal">
+    <div class="soc-s ok"><div class="sn" id="s-ok">14</div><div class="sl">Connexions OK</div></div>
+    <div class="soc-s warn"><div class="sn" id="s-w">2</div><div class="sl">Alertes WARN</div></div>
+    <div class="soc-s crit"><div class="sn" id="s-c">0</div><div class="sl">CRITIQUES</div></div>
+    <div class="soc-s" style="border-color:rgba(168,85,247,0.3)"><div class="sn" style="color:#a855f7;text-shadow:0 0 10px #a855f7" id="s-b">0</div><div class="sl">Bloquées</div></div>
+  </div>
+  <div class="log-box reveal" id="soc-feed">
+    <div class="log-row"><span class="lt">09:12:03</span><span class="li">[INFO]</span><span style="color:#2a2a2a"> SSH autorisé — 192.168.1.42</span></div>
+    <div class="log-row"><span class="lt">09:14:17</span><span class="li">[INFO]</span><span style="color:#2a2a2a"> Scan monitoring interne — normal</span></div>
+    <div class="log-row"><span class="lt">09:18:55</span><span class="lw">[WARN]</span><span style="color:#2a2a2a"> Tentative SSH — IP inconnue 10.0.0.99</span></div>
+    <div class="log-row"><span class="lt">09:21:30</span><span class="lw">[WARN]</span><span style="color:#2a2a2a"> Connexion hors horaire — user: guest</span></div>
+  </div>
+  <div class="soc-btns reveal">
+    <button class="btn btn-o" onclick="simAtk()">⚡ Simuler attaque</button>
+    <button class="btn btn-o" onclick="simResp()">🛡️ Réponse DFIR</button>
+    <button class="btn btn-o" onclick="clrLogs()">🗑️ Clear</button>
+  </div>
+</section>
+
+<hr class="div">
+
+<!-- SKILLS -->
+<section id="skills">
+  <p class="s-label">// 04 · COMPÉTENCES</p>
+  <h2 class="reveal">⚡ Stack de compétences</h2>
+  <div class="skills-grid reveal">
+    <div class="skill-card">
+      <div class="sk-h"><span class="sk-n">Investigation Numérique</span><span class="sk-p">78%</span></div>
+      <div class="sk-d">Forensique fichiers, extraction d'artefacts, reconstruction de preuves numériques, analyse de métadonnées.</div>
+      <div class="bar"><div class="bar-f" style="width:78%"></div></div>
+    </div>
+    <div class="skill-card">
+      <div class="sk-h"><span class="sk-n">Cryptanalyse</span><span class="sk-p">72%</span></div>
+      <div class="sk-d">Chiffrements classiques/modernes, attaques sur schémas faibles, analyse de protocoles cryptographiques.</div>
+      <div class="bar"><div class="bar-f" style="width:72%"></div></div>
+    </div>
+    <div class="skill-card">
+      <div class="sk-h"><span class="sk-n">Programmation</span><span class="sk-p">82%</span></div>
+      <div class="sk-d">Développement sécurisé multi-langages, serveurs réseau, outils bas-niveau et scripting.</div>
+      <div class="sk-langs">
+        <span class="lpill">C++</span><span class="lpill">Java</span><span class="lpill">JavaScript</span>
+        <span class="lpill">TypeScript</span><span class="lpill">CSS</span><span class="lpill">Kotlin</span>
+        <span class="lpill">Python</span><span class="lpill">Shell</span>
+      </div>
+      <div class="bar"><div class="bar-f" style="width:82%"></div></div>
+    </div>
+    <div class="skill-card">
+      <div class="sk-h"><span class="sk-n">Réseaux & Protocoles</span><span class="sk-p">75%</span></div>
+      <div class="sk-d">TCP/UDP, MAC, STP, modèle OSI, topologies, analyse de trafic, contrôle de flux.</div>
+      <div class="bar"><div class="bar-f" style="width:75%"></div></div>
+    </div>
+    <div class="skill-card">
+      <div class="sk-h"><span class="sk-n">Kali Linux / Admin Sys</span><span class="sk-p">80%</span></div>
+      <div class="sk-d">Terminal avancé, administration Linux, environnement principal de travail et tests.</div>
+      <div class="bar"><div class="bar-f" style="width:80%"></div></div>
+    </div>
+    <div class="skill-card">
+      <div class="sk-h"><span class="sk-n">Azure Cloud</span><span class="sk-p">65%</span></div>
+      <div class="sk-d">Déploiement VMs, services managés, environnements hybrides, configuration YAML.</div>
+      <div class="bar"><div class="bar-f" style="width:65%"></div></div>
+    </div>
+    <div class="skill-card">
+      <div class="sk-h"><span class="sk-n">OSINT</span><span class="sk-p">60%</span></div>
+      <div class="sk-d">Collecte de renseignements sources ouvertes, surveillance des menaces, surface d'attaque.</div>
+      <div class="bar"><div class="bar-f" style="width:60%"></div></div>
+    </div>
+    <div class="skill-card">
+      <div class="sk-h"><span class="sk-n">SOC / DFIR</span><span class="sk-p">68%</span></div>
+      <div class="sk-d">Réponse aux incidents, analyse de logs, IoC, cyber kill chain, containment.</div>
+      <div class="bar"><div class="bar-f" style="width:68%"></div></div>
+    </div>
+  </div>
+</section>
+
+<hr class="div">
+
+<!-- PROJECTS -->
+<section id="projects">
+  <p class="s-label">// 05 · PROJETS</p>
+  <h2 class="reveal">📁 Réalisations académiques</h2>
+  <p class="s-desc reveal">Cliquer sur une carte pour afficher les détails.</p>
+  <div class="proj-grid reveal">
+    <div class="pcard" onclick="this.classList.toggle('open')">
+      <div class="ptype">[ Réseaux · UQAC ]</div>
+      <h3>Serveur UDP/TCP Multi-threadé</h3>
+      <p>Serveur de mutation de chaînes en Java. Gestion concurrente, protocole custom REQ/RESP.</p>
+      <div class="tech-r">
+        <span class="tpill">Java</span><span class="tpill">UDP</span>
+        <span class="tpill">TCP</span><span class="tpill">Threads</span><span class="tpill">Sockets</span>
+      </div>
+      <div class="pdetail">→ Serveur UDP port 9876 + TCP multi-client
+→ Protocole REQ:STRING → RESP:MUTANT_1:MUTANT_2...
+→ Génération de mutants (1-20) aléatoires
+→ Architecture client/serveur complète testée</div>
+    </div>
+    <div class="pcard" onclick="this.classList.toggle('open')">
+      <div class="ptype">[ Forensique · DFIR ]</div>
+      <h3>Investigation Numérique</h3>
+      <p>Analyse de fichiers suspects, extraction d'artefacts, reconstruction de preuves numériques.</p>
+      <div class="tech-r">
+        <span class="tpill">Forensique</span><span class="tpill">Kali Linux</span><span class="tpill">Artefacts</span>
+      </div>
+      <div class="pdetail">→ Analyse de métadonnées et fichiers binaires
+→ Identification d'indicateurs de compromission (IoC)
+→ Reconstruction de timeline d'événements
+→ Outils d'investigation sous Linux</div>
+    </div>
+    <div class="pcard" onclick="this.classList.toggle('open')">
+      <div class="ptype">[ Cryptanalyse ]</div>
+      <h3>Analyse Cryptographique</h3>
+      <p>Étude des algorithmes de chiffrement, identification de faiblesses sur schémas vulnérables.</p>
+      <div class="tech-r">
+        <span class="tpill">Python</span><span class="tpill">Cryptographie</span><span class="tpill">Analyse</span>
+      </div>
+      <div class="pdetail">→ Analyse chiffrements classiques (César, Vigenère, XOR)
+→ Étude de vulnérabilités dans schémas RSA faibles
+→ Scripts Python d'analyse et décryptage
+→ Laboratoires UQAC</div>
+    </div>
+    <div class="pcard" onclick="this.classList.toggle('open')">
+      <div class="ptype">[ Réseaux · UQAC 6GEN723 ]</div>
+      <h3>STP & Protocoles MAC</h3>
+      <p>Simulation STP, calcul ports root/désignés/bloqués, Go-Back-N vs Selective Reject.</p>
+      <div class="tech-r">
+        <span class="tpill">STP</span><span class="tpill">MAC</span><span class="tpill">Réseaux</span>
+      </div>
+      <div class="pdetail">→ Calcul topologie STP réseau multi-switch
+→ Identification ports bloqués (anti-boucle)
+→ Analyse comparative Go-Back-N / Selective Reject
+→ Modèles synchrone & asynchrone</div>
+    </div>
+    <div class="pcard" onclick="this.classList.toggle('open')">
+      <div class="ptype">[ Dev Sécurisé ]</div>
+      <h3>Outils C++ & Kotlin</h3>
+      <p>Développement bas-niveau C++/Kotlin, scripting Shell, expérimentation protocoles réseau.</p>
+      <div class="tech-r">
+        <span class="tpill">C++</span><span class="tpill">Kotlin</span><span class="tpill">Shell</span><span class="tpill">Linux</span>
+      </div>
+      <div class="pdetail">→ Gestion mémoire, sockets bas-niveau C++
+→ Développement Kotlin (logique applicative)
+→ Scripts Shell d'automatisation
+→ Tests VM Kali + Visual Studio 2022</div>
+    </div>
+    <div class="pcard" onclick="this.classList.toggle('open')">
+      <div class="ptype">[ Cloud ]</div>
+      <h3>Infrastructure Azure</h3>
+      <p>Déploiement et gestion d'environnements cloud Microsoft Azure, VMs et services managés.</p>
+      <div class="tech-r">
+        <span class="tpill">Azure</span><span class="tpill">VM</span><span class="tpill">YAML</span><span class="tpill">VS 2022</span>
+      </div>
+      <div class="pdetail">→ Création et gestion de machines virtuelles
+→ Configuration services cloud managés
+→ Intégration local ↔ cloud
+→ Déploiement automatisé YAML</div>
+    </div>
+  </div>
+</section>
+
+<hr class="div">
+
+<!-- KILL CHAIN -->
+<section id="killchain">
+  <p class="s-label">// 06 · KILL CHAIN</p>
+  <h2 class="reveal">⚔️ Cyber Kill Chain — Simulation</h2>
+  <p class="s-desc reveal">Visualisation du cycle d'une cyberattaque et de la réponse défensive DFIR.</p>
+  <div class="kc-wrap reveal" id="kc-wrap">
+    <div class="kc-step" data-i="0">1. Recon</div><div class="kc-arr">→</div>
+    <div class="kc-step" data-i="1">2. Weaponization</div><div class="kc-arr">→</div>
+    <div class="kc-step" data-i="2">3. Delivery</div><div class="kc-arr">→</div>
+    <div class="kc-step" data-i="3">4. Détection ⚡</div><div class="kc-arr">→</div>
+    <div class="kc-step" data-i="4">5. Containment</div><div class="kc-arr">→</div>
+    <div class="kc-step" data-i="5">6. Eradication</div><div class="kc-arr">→</div>
+    <div class="kc-step" data-i="6">7. Recovery ✓</div>
+  </div>
+  <div id="kc-info"></div>
+  <div class="kc-leg reveal">
+    <div class="kl"><div class="kldot" style="background:var(--r)"></div><span>Attaque</span></div>
+    <div class="kl"><div class="kldot" style="background:#ffcc00"></div><span>Détection</span></div>
+    <div class="kl"><div class="kldot" style="background:var(--g)"></div><span>Réponse DFIR</span></div>
+  </div>
+  <div style="display:flex;gap:10px;margin-top:1.2rem;flex-wrap:wrap">
+    <button class="btn btn-o" onclick="launchKC()">▶ Simuler</button>
+    <button class="btn btn-o" onclick="resetKC()">↺ Reset</button>
+  </div>
+</section>
+
+<hr class="div">
+
+<!-- EDUCATION -->
+<section id="education">
+  <p class="s-label">// 07 · FORMATION</p>
+  <h2 class="reveal">🎓 Parcours académique</h2>
+  <div class="edu-grid reveal">
+    <div class="ecard">
+      <div class="ey">2024 — Présent</div>
+      <h3>Baccalauréat en Cybersécurité</h3>
+      <div class="ei">🏛️ UQAC — Chicoutimi, Québec</div>
+      <p>Spécialisation cyberdéfense & DFIR. Cours : Réseaux 6GEN723, protocoles sécurité, investigation numérique. .</p>
+    </div>
+    <div class="ecard">
+      <div class="ey">Avant 2024</div>
+      <h3>Diplôme d'Études Secondaires</h3>
+      <div class="ei">🇨🇲 Cameroun</div>
+      <p>Formation scientifique fondamentale. Point de départ d'un parcours international vers la cybersécurité au Canada.</p>
+    </div>
+    <div class="ecard">
+      <div class="ey">Objectifs</div>
+      <h3>Certifications visées</h3>
+      <div class="ei">🎯 Développement continu</div>
+      <p>CompTIA Security+ · OSCP · Cycles supérieurs (Maîtrise/Ph.D.) · Intégration équipe SOC/DFIR.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="div">
+
+<!-- TOOLS -->
+<section id="tools">
+  <p class="s-label">// 08 · STACK</p>
+  <h2 class="reveal">🔧 Technologies</h2>
+  <div class="tools-flex reveal">
+    <span class="tchip">🐧 Kali Linux</span>
+    <span class="tchip">☁️ Microsoft Azure</span>
+    <span class="tchip">💻 Visual Studio 2022</span>
+    <span class="tchip">📝 VS Code</span>
+    <span class="tchip">☕ Java</span>
+    <span class="tchip">⚙️ C++</span>
+    <span class="tchip">📱 Kotlin</span>
+    <span class="tchip">🐍 Python</span>
+    <span class="tchip">🌐 JavaScript</span>
+    <span class="tchip">🎨 CSS</span>
+    <span class="tchip">📦 TypeScript</span>
+    <span class="tchip">🖥️ Shell / Bash</span>
+    <span class="tchip">🔒 TCP / UDP / STP</span>
+    <span class="tchip">📋 YAML</span>
+    <span class="tchip">🔧 Git</span>
+    <span class="tchip">🖥️ Terminal avancé</span>
+  </div>
+</section>
+
+<hr class="div">
+
+<!-- CONTACT -->
+<section id="contact">
+  <p class="s-label">// 09 · CONTACT</p>
+  <h2 class="reveal">INIT_CONTACT</h2>
+  <div class="contact-box reveal">
+    <div class="citem"><span class="clab">Email</span><a href="mailto:nnmfonda@etu.uqac.ca">nnmfonda@etu.uqac.ca</a></div>
+    <div class="citem"><span class="clab">GitHub</span><a href="https://github.com/Cobra18max" target="_blank">github.com/Cobra18max</a></div>
+    <div class="citem"><span class="clab">LinkedIn</span><a href="https://www.linkedin.com/in/nabil-mfonda-3808aa2a9?utm_source=share_via&utm_content=profile&utm_medium=member_ios" target="_blank">Nabil MFONDA</a></div>
+    <div class="citem"><span class="clab">GitHub</span><a href="https://github.com/Cobra18max" target="_blank">github.com/Cobra18max</a></div>
+    <div class="citem"><span class="clab">Lieu</span><span style="color:#2a2a2a">Chicoutimi, Québec 🍁</span></div>
+    <div class="cbtns">
+      <a href="mailto:nnmfonda@etu.uqac.ca" class="btn btn-p">✉ Email</a>
+      <a href="https://www.linkedin.com/in/nabil-mfonda-3808aa2a9?utm_source=share_via&utm_content=profile&utm_medium=member_ios" target="_blank" class="btn btn-o">💼 LinkedIn</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  © 2026 Nabil MFONDA — CYBERDEF Portfolio · Baccalauréat Cybersécurité · UQAC · Built for impact ⚡
+</footer>
+
+<script>
+/* ═══ CUSTOM CURSOR ═══ */
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX; my=e.clientY;
+  cur.style.left=mx+'px'; cur.style.top=my+'px';
+});
+function animRing(){
+  rx+=(mx-rx)*0.12; ry+=(my-ry)*0.12;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+document.querySelectorAll('a,button,.pcard,.skill-card,.scard,.tchip,.ecard').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ring.style.transform='translate(-50%,-50%) scale(1.8)';ring.style.borderColor='rgba(0,255,159,0.8)';});
+  el.addEventListener('mouseleave',()=>{ring.style.transform='translate(-50%,-50%) scale(1)';ring.style.borderColor='rgba(0,255,159,0.5)';});
+});
+
+/* ═══ PARTICLE CANVAS ═══ */
+const c=document.getElementById('bg-canvas');
+const x=c.getContext('2d');
+c.width=window.innerWidth; c.height=window.innerHeight;
+window.addEventListener('resize',()=>{c.width=window.innerWidth;c.height=window.innerHeight;initP();});
+
+let particles=[];
+const NPART=90;
+
+function initP(){
+  particles=[];
+  for(let i=0;i<NPART;i++){
+    particles.push({
+      x:Math.random()*c.width, y:Math.random()*c.height,
+      vx:(Math.random()-0.5)*0.35, vy:(Math.random()-0.5)*0.35,
+      r:Math.random()*1.5+0.3,
+      a:Math.random()*0.5+0.1
+    });
+  }
+}
+initP();
+
+function drawP(){
+  x.clearRect(0,0,c.width,c.height);
+  /* matrix rain — faint */
+  x.fillStyle='rgba(0,0,0,0.04)';
+  x.fillRect(0,0,c.width,c.height);
+
+  /* connect lines */
+  particles.forEach((p,i)=>{
+    particles.slice(i+1).forEach(q=>{
+      const dx=p.x-q.x, dy=p.y-q.y;
+      const d=Math.sqrt(dx*dx+dy*dy);
+      if(d<130){
+        x.beginPath();
+        x.strokeStyle=`rgba(0,255,159,${0.04*(1-d/130)})`;
+        x.lineWidth=0.5;
+        x.moveTo(p.x,p.y); x.lineTo(q.x,q.y); x.stroke();
+      }
+    });
+    x.beginPath();
+    x.arc(p.x,p.y,p.r,0,Math.PI*2);
+    x.fillStyle=`rgba(0,255,159,${p.a})`;
+    x.fill();
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<0||p.x>c.width) p.vx*=-1;
+    if(p.y<0||p.y>c.height) p.vy*=-1;
+  });
+  requestAnimationFrame(drawP);
+}
+drawP();
+
+/* ═══ TYPED EFFECT ═══ */
+const phrases=[
+  'Forensique numérique...',
+  'Cryptanalyse avancée...',
+  'Investigation DFIR...',
+  'Réseaux sécurisés...',
+  'Cyberdéfense active...',
+];
+let pi=0,ci=0,del=false;
+const tel=document.getElementById('typed-text');
+function typed(){
+  const phrase=phrases[pi];
+  if(!del){
+    tel.textContent=phrase.slice(0,ci+1);
+    ci++;
+    if(ci===phrase.length){del=true;setTimeout(typed,1800);return;}
+  } else {
+    tel.textContent=phrase.slice(0,ci-1);
+    ci--;
+    if(ci===0){del=false;pi=(pi+1)%phrases.length;}
+  }
+  setTimeout(typed,del?45:80);
+}
+typed();
+
+/* ═══ TERMINAL ═══ */
+const ti=document.getElementById('t-inp');
+const to=document.getElementById('t-out');
+const TC={
+  help:'Commandes : whoami · skills · projects · tools · education · contact · clear',
+  whoami:'Nabil MFONDA — Étudiant Cybersécurité UQAC\nSpécialité : Investigation numérique · Cryptanalyse · Réseaux\nLocalisation : Chicoutimi, QC\nStatut : 3e année · \nObjectif : Analyste SOC/DFIR',
+  skills:'[████████░░] 82%  Programmation (C++/Java/JS/Kotlin/Shell)\n[███████░░░] 80%  Kali Linux / Admin Sys\n[███████░░░] 78%  Investigation Numérique\n[███████░░░] 75%  Réseaux & Protocoles\n[███████░░░] 72%  Cryptanalyse\n[██████░░░░] 68%  SOC / DFIR\n[██████░░░░] 65%  Azure Cloud\n[██████░░░░] 60%  OSINT',
+  projects:'01. Serveur UDP/TCP Multi-threadé  [Java · UQAC]\n02. Investigation Numérique DFIR    [Forensique · Kali]\n03. Analyse Cryptographique        [Python · Crypto]\n04. Simulation STP & MAC            [Réseaux · 6GEN723]\n05. Outils C++ & Kotlin            [Dev bas-niveau]\n06. Infrastructure Azure Cloud     [Azure · YAML]',
+  tools:'Kali Linux · Azure · Visual Studio 2022 · VS Code\nJava · C++ · Kotlin · Python · JavaScript · CSS · TypeScript · Shell\nTCP/UDP/STP · YAML · Git',
+  education:'2024 → Présent : Baccalauréat Cybersécurité — UQAC\n                · Cours 6GEN723\nAvant 2024    : Diplôme Secondaire — Cameroun\nObjectif      : CompTIA Security+ · OSCP',
+  contact:'Email    : nnmfonda@etu.uqac.ca\nLinkedIn : Nabil MFONDA\nLieu     : Chicoutimi, Québec'
+};
+ti.addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;
+  const cmd=ti.value.trim().toLowerCase();
+  if(!cmd)return;
+  if(cmd==='clear'){to.innerHTML='';ti.value='';return;}
+  const res=TC[cmd]||`Commande inconnue : '${cmd}' — tape help`;
+  to.innerHTML+=`<span style="color:#1a1a1a">nabil@uqac:~$</span> <span style="color:#fff">${cmd}</span>\n<span style="color:#00ff9f">${res}</span>\n\n`;
+  ti.value='';
+  to.parentElement.scrollTop=to.parentElement.scrollHeight;
+});
+
+/* ═══ SOC ═══ */
+let sc=0,sw=2,sb=0;
+function gt(){return new Date().toLocaleTimeString('fr-CA',{hour12:false});}
+function addLog(t,tag,cls,msg){
+  const f=document.getElementById('soc-feed');
+  const d=document.createElement('div');d.className='log-row';
+  d.innerHTML=`<span class="lt">${t}</span><span class="${cls}">[${tag}]</span><span style="color:#2a2a2a"> ${msg}</span>`;
+  f.appendChild(d);f.scrollTop=f.scrollHeight;
+}
+function simAtk(){
+  addLog(gt(),'WARN','lw','Scan agressif — 185.220.101.x');
+  setTimeout(()=>{addLog(gt(),'ALERT','la','Brute-force SSH — 50 essais/sec');sc++;document.getElementById('s-c').textContent=sc;},700);
+  setTimeout(()=>{addLog(gt(),'ALERT','la','Signature malware dans upload');},1400);
+  setTimeout(()=>{addLog(gt(),'CRITICAL','lc','Reverse shell actif — port 4444 — 185.220.101.77');sc++;document.getElementById('s-c').textContent=sc;},2100);
+  sw++;document.getElementById('s-w').textContent=sw;
+}
+function simResp(){
+  addLog(gt(),'DFIR','li','Snapshot mémoire créé — analyse initiée');
+  setTimeout(()=>{addLog(gt(),'DFIR','li','IP 185.220.101.77 bloquée — règle firewall');sb++;document.getElementById('s-b').textContent=sb;},700);
+  setTimeout(()=>{addLog(gt(),'DFIR','li','Processus malveillant terminé — PID isolé');},1400);
+  setTimeout(()=>{addLog(gt(),'INFO','li','Incident containé — rapport DFIR généré');sc=Math.max(0,sc-2);document.getElementById('s-c').textContent=sc;},2100);
+}
+function clrLogs(){
+  document.getElementById('soc-feed').innerHTML='';
+  sc=0;sw=2;sb=0;
+  document.getElementById('s-c').textContent=0;
+  document.getElementById('s-w').textContent=2;
+  document.getElementById('s-b').textContent=0;
+  addLog(gt(),'INFO','li','Logs effacés — système opérationnel');
+}
+
+/* ═══ KILL CHAIN ═══ */
+const kcPhase=['atk','atk','atk','det','def','def','def'];
+const kcInfo=[
+  'Recon : scan de ports, OSINT sur la cible...',
+  'Weaponization : payload crafté, exploit ready...',
+  'Delivery : phishing envoyé — utilisateur a cliqué !',
+  '⚡ DÉTECTION — SIEM alerte ! IoC identifiés — DFIR activé !',
+  '🛡️ Containment : système isolé du réseau.',
+  '🧹 Eradication : malware supprimé, artefacts nettoyés.',
+  '✅ Recovery : systèmes restaurés — rapport DFIR complet.'
+];
+let kcRunning=false;
+function launchKC(){
+  if(kcRunning)return;kcRunning=true;resetKC();
+  const steps=document.querySelectorAll('.kc-step');
+  const info=document.getElementById('kc-info');
+  steps.forEach((s,i)=>{
+    setTimeout(()=>{
+      s.classList.add(kcPhase[i]);
+      info.textContent=kcInfo[i];
+      info.style.color=kcPhase[i]==='atk'?'#ff003c':kcPhase[i]==='det'?'#ffcc00':'#00ff9f';
+      if(i===steps.length-1)kcRunning=false;
+    },i*900);
+  });
+}
+function resetKC(){
+  document.querySelectorAll('.kc-step').forEach(s=>s.classList.remove('atk','det','def'));
+  document.getElementById('kc-info').textContent='';
+  kcRunning=false;
+}
+
+/* ═══ SCROLL REVEAL ═══ */
+const revEls=document.querySelectorAll('.reveal');
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});
+},{threshold:0.1});
+revEls.forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
